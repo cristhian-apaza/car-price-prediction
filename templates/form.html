@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Garage • Formulario</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+
+<body>
+  <div class="container">
+
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo"></div>
+        <div>
+          <h1>Garage</h1>
+          <p>Formulario simple (sin BD) • Estado a la derecha</p>
+        </div>
+      </div>
+
+      <div class="actions">
+        <span class="badge">Modo: Dark / Racing</span>
+        <a class="btn blue" href="{{ url_for('home') }}">Reset</a>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="hero-inner">
+        <div>
+          <h2>Registrar automóvil</h2>
+          <p>Ingresa los datos y al enviar se mostrará el resumen en el panel derecho.</p>
+        </div>
+        <div class="badge">v1.1</div>
+      </div>
+    </section>
+
+    <main class="grid">
+      <section class="panel">
+        <div class="panel-header">
+          <h3 class="panel-title"><span class="dot"></span> Datos del vehículo</h3>
+          <span class="badge">Formulario</span>
+        </div>
+
+        <div class="panel-body">
+
+          {% if errors %}
+          <div style="margin-bottom:12px;">
+            {% for e in errors %}
+            <div
+              style="padding:10px 12px; border:1px solid rgba(255,45,45,.30); background: rgba(255,45,45,.10); border-radius: 14px; margin-bottom:8px;">
+              {{ e }}
+            </div>
+            {% endfor %}
+          </div>
+          {% endif %}
+
+          <form class="form" method="post" action="{{ url_for('submit') }}">
+            <div class="field">
+              <label>Marca (Make)</label>
+              <input class="input" name="make" placeholder="Ej: Toyota" required
+                value="{{ data.make if data else '' }}">
+            </div>
+
+            <div class="field">
+              <label>Modelo (Model)</label>
+              <input class="input" name="model" placeholder="Ej: Corolla" required
+                value="{{ data.model if data else '' }}">
+            </div>
+
+            <div class="field">
+              <label>Año (Year)</label>
+              <input class="input" name="year" type="number" min="1886" max="2100" required placeholder="Ej: 2018"
+                value="{{ data.year if data and data.year is not none else '' }}">
+            </div>
+
+            <div class="field">
+              <label>Kilometraje (Mileage)</label>
+              <input class="input" name="mileage" type="number" min="0" required placeholder="Ej: 65000"
+                value="{{ data.mileage if data and data.mileage is not none else '' }}">
+            </div>
+
+            <div class="field">
+              <label>Transmisión (Transmission)</label>
+              <select class="select" name="transmission" required>
+                <option value="">-- seleccionar --</option>
+                {% for t in transmissions %}
+                <option value="{{ t }}" {% if data and data.transmission==t %}selected{% endif %}>{{ t }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="field">
+              <label>Combustible (Fuel Type)</label>
+              <select class="select" name="fuel_type" required>
+                <option value="">-- seleccionar --</option>
+                {% for f in fuel_types %}
+                <option value="{{ f }}" {% if data and data.fuel_type==f %}selected{% endif %}>{{ f }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="field">
+              <label>Caballos de fuerza (Horsepower)</label>
+              <input class="input" name="horsepower" type="number" min="0" required placeholder="Ej: 132"
+                value="{{ data.horsepower if data and data.horsepower is not none else '' }}">
+            </div>
+
+            <div class="field">
+              <label>Número de cilindros (Cylinders)</label>
+              <input class="input" name="cylinders" type="number" min="0" required placeholder="Ej: 4"
+                value="{{ data.cylinders if data and data.cylinders is not none else '' }}">
+            </div>
+
+            <div class="field">
+              <label>Tamaño del motor (Engine Size - L)</label>
+              <input class="input" name="engine_size" type="number" step="0.1" min="0.1" required placeholder="Ej: 1.8"
+                value="{{ data.engine_size if data and data.engine_size is not none else '' }}">
+            </div>
+
+            <div class="field">
+              <label>Precio (MSRP / Price)</label>
+              <input class="input" name="price" type="number" step="0.01" min="0" required placeholder="Ej: 14500.00"
+                value="{{ data.price if data and data.price is not none else '' }}">
+            </div>
+
+            <div class="form-footer">
+              <span class="hint">Al enviar, verás el resumen en el panel derecho.</span>
+              <div style="display:flex; gap:10px;">
+                <button class="btn" type="reset">Limpiar</button>
+                <button class="btn primary" type="submit">Calcular / Mostrar</button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <aside class="panel">
+        <div class="panel-header">
+          <h3 class="panel-title">
+            <span class="dot" style="background: var(--accent-2); box-shadow: 0 0 0 6px rgba(59,130,246,.10);"></span>
+            Estado
+          </h3>
+          <span class="badge">Resumen</span>
+        </div>
+
+        <div class="panel-body">
+          <div class="kpi">
+            <div class="kpi-card">
+              <h3>Resultado</h3>
+
+              {% if data and not errors %}
+              <div class="value">{{ data.make }} {{ data.model }} ({{ data.year }})</div>
+              <div class="sep"></div>
+
+              <div class="keyval">
+                <div class="k">Kilometraje</div>
+                <div class="v">{{ data.mileage }} km</div>
+                <div class="k">Transmisión</div>
+                <div class="v">{{ data.transmission }}</div>
+                <div class="k">Combustible</div>
+                <div class="v">{{ data.fuel_type }}</div>
+                <div class="k">HP</div>
+                <div class="v">{{ data.horsepower }}</div>
+                <div class="k">Cilindros</div>
+                <div class="v">{{ data.cylinders }}</div>
+                <div class="k">Motor</div>
+                <div class="v">{{ "%.1f"|format(data.engine_size) }} L</div>
+                <div class="k">Precio</div>
+                <div class="v">{{ "%.2f"|format(data.price) }}</div>
+              </div>
+
+              <div class="sep"></div>
+              <div class="small">
+                Estado: <span class="pill blue">OK</span>
+              </div>
+              {% elif errors %}
+              <div class="value">Revisa el formulario</div>
+              <div class="sep"></div>
+              <div class="small">
+                Corrige los campos marcados por los mensajes y vuelve a enviar.
+              </div>
+              <div style="margin-top:10px;">
+                <span class="pill red">Error</span>
+              </div>
+              {% else %}
+              <div class="value">Esperando datos</div>
+              <div class="sep"></div>
+              <div class="small">
+                Completa el formulario y presiona <strong>Calcular / Mostrar</strong>.
+              </div>
+              {% endif %}
+            </div>
+
+            <div class="kpi-card">
+              <h3>Tip</h3>
+              <div class="value" style="font-size:16px;">Validación</div>
+              <div class="sep"></div>
+              <div class="small">
+                El HTML ayuda, pero la validación real siempre se confirma en Python.
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+  </div>
+</body>
+
+</html>
